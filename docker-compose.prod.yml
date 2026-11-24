@@ -534,7 +534,7 @@ services:
   # Licença: ativa sozinha ao subir com EVOLUTION_OPERATOR_EMAIL (e-mail já registrado).
   # Usa dois bancos no evolution_postgres: ${EVOLUTION_PG_DB} e ${EVOLUTION_PG_DB}_users.
   evolution:
-    image: evoapicloud/evolution-go:0.7.2
+    image: evoapicloud/evolution-go:0.7.3
     container_name: stack_evolution
     restart: always
     expose:

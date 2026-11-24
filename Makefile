@@ -1,7 +1,7 @@
 .PHONY: help \
         prod-clone prod-env prod-key prod-cert prod-cert-associadas prod-install prod-up prod-down \
         prod-build prod-restart prod-ps prod-logs prod-pull prod-update prod-deploy \
-        prod-deploy-lar prod-deploy-restaurante prod-deploy-associadas \
+        prod-deploy-lar prod-deploy-restaurante prod-deploy-associadas prod-deploy-evolution \
         prod-migrate prod-seed-planos prod-cache prod-setup-lar prod-setup-restaurante prod-setup-associadas \
         prod-shell-lar prod-shell-restaurante prod-shell-associadas prod-shell-mysql \
         prod-horizon-restart prod-queue-restart prod-queue-restart-associadas prod-diagnose \
@@ -268,6 +268,16 @@ prod-deploy-associadas: ## Deploy só do associadas (pull -> build -> assets -> 
 	$(PROD) exec associadas_app php artisan queue:restart
 	$(PROD) restart
 	@echo "$(G)Deploy do associadas concluído (assets do volume public atualizados).$(N)"
+
+prod-deploy-evolution: ## Atualiza só a Evolution (WhatsApp): pull da imagem da versão no compose e recria o container
+	git pull
+	$(PROD) pull evolution
+	# Sessões e licença ficam no evolution_postgres (volume mantido): ao subir, ela reconecta
+	# as instâncias. Só a Evolution é recriada; lar, restaurante e associadas seguem no ar.
+	$(PROD) up -d --no-deps evolution
+	@sleep 10
+	@docker logs --since 1m stack_evolution 2>&1 | grep -iE "Iniciando servidor|Connecting all instances|outdated|405|error" | tail -5 || true
+	@echo "$(G)Evolution atualizada. Confira a tela WhatsApp dos restaurantes; quem caiu lê o QR de novo.$(N)"
 
 prod-cache-clear: ## Limpa todos os caches dos três apps
 	$(PROD) exec lar_app         php artisan cache:clear

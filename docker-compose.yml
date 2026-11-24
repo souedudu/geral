@@ -260,7 +260,7 @@ services:
   # Mesma imagem da produção. Dentro da rede: http://evolution:8080
   # Do host: http://localhost:8083
   evolution:
-    image: evoapicloud/evolution-go:0.7.2
+    image: evoapicloud/evolution-go:0.7.3
     container_name: stack_evolution
     restart: unless-stopped
     ports:
