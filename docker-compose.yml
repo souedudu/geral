@@ -193,6 +193,23 @@ services:
     networks:
       - stack
 
+  # ─── Gateway de voz do totem de mesa (restaurante) ───────
+  # Página de teste: http://localhost:8090 · WebSocket do totem: ws://<host>:8090/ws
+  totem_voz:
+    image: node:22-alpine
+    container_name: totem_voz
+    restart: unless-stopped
+    working_dir: /app
+    command: sh -c "npm install --no-audit --no-fund && npm start"
+    ports:
+      - "8090:8090"
+    volumes:
+      - ./restaurante/totem-voz:/app
+    depends_on:
+      - nginx
+    networks:
+      - stack
+
   # ─── MySQL compartilhado (dois DBs via init.sql) ─────────
   mysql:
     image: mysql:8.4

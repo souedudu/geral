@@ -1,7 +1,7 @@
 .PHONY: help \
         prod-clone prod-env prod-key prod-cert prod-cert-associadas prod-install prod-up prod-down \
         prod-build prod-restart prod-ps prod-logs prod-pull prod-update prod-deploy \
-        prod-deploy-lar prod-deploy-restaurante prod-deploy-associadas prod-deploy-evolution \
+        prod-deploy-lar prod-deploy-restaurante prod-deploy-associadas prod-deploy-evolution prod-deploy-totem \
         prod-migrate prod-seed-planos prod-cache prod-setup-lar prod-setup-restaurante prod-setup-associadas \
         prod-shell-lar prod-shell-restaurante prod-shell-associadas prod-shell-mysql \
         prod-horizon-restart prod-queue-restart prod-queue-restart-associadas prod-diagnose \
@@ -253,6 +253,14 @@ prod-deploy-restaurante: ## Deploy só do restaurante (pull -> build app+fronten
 	# e a tarefa fica pulada por até 24 h (aconteceu com impressao:monitorar).
 	$(PROD) exec restaurante_app php artisan schedule:clear-cache
 	@echo "$(G)Deploy do restaurante concluído (assets do volume public + frontend SPA atualizados).$(N)"
+
+prod-deploy-totem: ## Deploy do gateway de voz do totem (exige restaurante/totem-voz/.env.prod; rode depois do prod-deploy-restaurante)
+	@test -f $(RESTAURANTE)/totem-voz/.env.prod || (echo "$(Y)Falta $(RESTAURANTE)/totem-voz/.env.prod (modelo: .env.prod.example)$(N)" && exit 1)
+	git -C $(RESTAURANTE) pull
+	$(PROD) up -d --build totem_voz
+	# prod.conf é bind mount de arquivo único: reload não enxerga a mudança, só restart.
+	docker restart stack_nginx
+	@echo "$(G)Gateway do totem no ar: wss://bravopdv.com.br/totem/ws$(N)"
 
 prod-deploy-associadas: ## Deploy só do associadas (pull -> build -> assets -> migrate -> cache)
 	git pull

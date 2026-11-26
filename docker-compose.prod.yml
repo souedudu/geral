@@ -316,6 +316,44 @@ services:
     networks:
       - stack
 
+  # ─── Gateway de voz do totem de mesa (restaurante) ──────
+  # Os totens conectam em wss://bravopdv.com.br/totem/ws (nginx -> aqui). O gateway
+  # chama a API do restaurante pelo nginx da stack, por HTTPS, com o Host do tenant.
+  # Sem porta publicada: só o nginx fala com ele.
+  totem_voz:
+    build:
+      context: ./restaurante/totem-voz
+    image: totem_voz:prod
+    container_name: totem_voz
+    restart: always
+    env_file: ./restaurante/totem-voz/.env.prod
+    environment:
+      - RESTAURANTE_API_URL=https://stack_nginx
+      - RESTAURANTE_DOMINIO=bravopdv.com.br
+      # VPS de 2 GB: segura o heap do Node bem abaixo do limite do container.
+      - NODE_OPTIONS=--max-old-space-size=96
+    networks:
+      - stack
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 160M
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8090/saude || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
   # ─── Associadas (php-fpm prod) ──────────────────────────
   associadas_app:
     build:
