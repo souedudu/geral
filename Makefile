@@ -1,7 +1,7 @@
 .PHONY: help \
         prod-clone prod-env prod-key prod-cert prod-cert-associadas prod-install prod-up prod-down \
         prod-build prod-restart prod-ps prod-logs prod-pull prod-update prod-deploy \
-        prod-deploy-lar prod-deploy-restaurante prod-deploy-associadas prod-deploy-evolution prod-deploy-totem \
+        prod-deploy-lar prod-deploy-restaurante prod-deploy-associadas prod-deploy-evolution prod-deploy-totem prod-totem-consumo \
         prod-migrate prod-seed-planos prod-cache prod-setup-lar prod-setup-restaurante prod-setup-associadas \
         prod-shell-lar prod-shell-restaurante prod-shell-associadas prod-shell-mysql \
         prod-horizon-restart prod-queue-restart prod-queue-restart-associadas prod-diagnose \
@@ -261,6 +261,9 @@ prod-deploy-totem: ## Deploy do gateway de voz do totem (exige restaurante/totem
 	# prod.conf é bind mount de arquivo único: reload não enxerga a mudança, só restart.
 	docker restart stack_nginx
 	@echo "$(G)Gateway do totem no ar: wss://bravopdv.com.br/totem/ws$(N)"
+
+prod-totem-consumo: ## Custo do totem de voz por restaurante (DIAS=30, CAMBIO=5.50)
+	$(PROD) exec restaurante_app php artisan totem:consumo --dias=$(or $(DIAS),30) --cambio=$(or $(CAMBIO),5.50)
 
 prod-deploy-associadas: ## Deploy só do associadas (pull -> build -> assets -> migrate -> cache)
 	git pull
